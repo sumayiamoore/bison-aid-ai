@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bison Aid AI — Howard University Financial Aid Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f1923;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .page-header { text-align: center; margin-bottom: 24px; }
+  .page-header h1 { font-family: 'Playfair Display', serif; color: #fff; font-size: 28px; font-weight: 700; }
+  .page-header h1 span { color: #E8B84B; }
+  .page-header p { color: rgba(255,255,255,0.4); font-size: 13px; margin-top: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .ba-wrap { font-family: 'DM Sans', sans-serif; background: #002868; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; width: 100%; max-width: 520px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+  .ba-header { background: #002868; padding: 14px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .ba-bison { width: 38px; height: 38px; background: #E8B84B; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .ba-header-text h3 { font-family: 'Playfair Display', serif; color: #fff; font-size: 15px; margin: 0; font-weight: 700; }
+  .ba-header-text p { color: #E8B84B; font-size: 11px; margin: 0; font-weight: 500; letter-spacing: 0.04em; }
+  .ba-status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #a0c4ff; }
+  .ba-dot { width: 7px; height: 7px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .ba-chat { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f5f4f0; height: 440px; }
+  .ba-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .ba-msg.user { flex-direction: row-reverse; }
+  .ba-avatar { width: 28px; height: 28px; border-radius: 50%; background: #002868; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; color: #E8B84B; font-weight: 600; }
+  .ba-msg.user .ba-avatar { background: #E8B84B; color: #002868; }
+  .ba-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.6; color: #1a1a1a; background: #fff; border: 0.5px solid #e0ddd6; }
+  .ba-msg.user .ba-bubble { background: #002868; color: #fff; border-color: transparent; }
+  .ba-bubble b { font-weight: 600; }
+  .ba-contact-card { background: #fffbf0; border: 1px solid rgba(232,184,75,0.35); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 12px; }
+  .cc-name { font-weight: 600; color: #002868; font-size: 13px; }
+  .cc-role { color: #666; font-size: 11px; margin: 1px 0 4px; }
+  .cc-email { color: #002868; font-size: 12px; font-weight: 500; }
+  .cc-note { color: #888; font-size: 11px; margin-top: 4px; font-style: italic; }
+  .ba-location-card { background: #f0f4ff; border: 1px solid rgba(0,40,104,0.2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 12px; }
+  .lc-name { font-weight: 600; color: #002868; font-size: 13px; }
+  .lc-address { color: #555; font-size: 11px; margin: 2px 0 4px; }
+  .lc-hours { color: #1a1a1a; font-size: 12px; line-height: 1.6; }
+  .lc-tip { color: #888; font-size: 11px; margin-top: 4px; font-style: italic; }
+  .lc-badge { display: inline-block; background: #E8B84B; color: #002868; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-bottom: 4px; }
+  .ba-chips { padding: 10px 16px 6px; background: #f5f4f0; display: flex; gap: 8px; flex-wrap: wrap; border-top: 0.5px solid #e0ddd6; }
+  .ba-chip { font-size: 11.5px; padding: 5px 12px; border-radius: 20px; border: 1px solid #002868; color: #002868; background: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.15s; }
+  .ba-chip:hover { background: #002868; color: #fff; }
+  .ba-input-row { display: flex; gap: 8px; padding: 10px 14px 14px; background: #fff; border-top: 0.5px solid #e0ddd6; align-items: center; }
+  .ba-input { flex: 1; border: 1px solid #d0cec6; border-radius: 20px; padding: 8px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; color: #1a1a1a; background: #f9f8f5; }
+  .ba-input:focus { border-color: #002868; background: #fff; }
+  .ba-send { width: 34px; height: 34px; background: #002868; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+  .ba-send:hover { background: #E8B84B; }
+  .ba-send svg { width: 15px; height: 15px; fill: #fff; }
+  .ba-send:hover svg { fill: #002868; }
+  .ba-typing { display: flex; gap: 4px; padding: 4px 0; align-items: center; }
+  .ba-typing span { width: 7px; height: 7px; background: #bbb; border-radius: 50%; animation: bounce 1.2s infinite; }
+  .ba-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .ba-typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+  .ba-footer { background: #001a47; padding: 8px 16px; font-size: 10px; color: rgba(255,255,255,0.35); text-align: center; letter-spacing: 0.03em; }
+  .page-footer { margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.2); text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Bison Aid <span>AI</span></h1>
+  <p>Howard University · Financial Aid Assistant</p>
+</div>
+
+<div class="ba-wrap">
+  <div class="ba-header">
+    <div class="ba-bison">🦬</div>
+    <div class="ba-header-text">
+      <h3>Bison Aid AI</h3>
+      <p>HOWARD UNIVERSITY · FINANCIAL AID</p>
+    </div>
+    <div class="ba-status">
+      <div class="ba-dot"></div>
+      Online
+    </div>
+  </div>
+
+  <div class="ba-chat" id="chat">
+    <div class="ba-msg bot">
+      <div class="ba-avatar">BA</div>
+      <div class="ba-bubble">
+        Hey there, Bison! 👋 I'm <b>Bison Aid AI</b>, your Howard University financial aid assistant.<br><br>I can answer questions about FAFSA, scholarships, disbursements, SAP appeals, office hours, and where to go on campus — and connect you directly to the right person when needed.<br><br>What can I help you with today?
+      </div>
+    </div>
+  </div>
+
+  <div class="ba-chips" id="chips">
+    <button class="ba-chip" onclick="sendChip('Why haven\'t I received my refund check?')">Refund check</button>
+    <button class="ba-chip" onclick="sendChip('I need to appeal my financial aid.')">Appeal my aid</button>
+    <button class="ba-chip" onclick="sendChip('Where is the financial aid office?')">Office location</button>
+    <button class="ba-chip" onclick="sendChip('What are the office hours?')">Office hours</button>
+    <button class="ba-chip" onclick="sendChip('Who do I contact about my scholarship?')">Scholarship</button>
+    <button class="ba-chip" onclick="sendChip('What documents do I need to submit?')">Documents</button>
+  </div>
+
+  <div class="ba-input-row">
+    <input class="ba-input" id="userInput" placeholder="Ask about financial aid, hours, or where to go..." onkeydown="if(event.key==='Enter') sendMsg()" />
+    <button class="ba-send" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="ba-footer">Demo · Bison Aid AI · Always confirm hours directly with the office before visiting</div>
+</div>
+
+<div class="page-footer">Built for Howard University students · Demo version</div>
+
+<script>
+const CONTACTS = {
+  general:      { name: "Ms. Tanya Williams",  role: "Financial Aid Counselor",          email: "tanya.williams@howard.edu",   note: "Handles general aid questions, packaging, and verification." },
+  scholarship:  { name: "Mr. Derek Mason",     role: "Scholarship Coordinator",          email: "scholarship.aid@howard.edu",  note: "Howard merit awards, external scholarships, and renewal." },
+  disbursement: { name: "Ms. Renee Carter",    role: "Disbursement & Refund Specialist", email: "student.accounts@howard.edu", note: "Refund delays, direct deposit setup, and disbursement issues." },
+  sap:          { name: "Dr. Angela Ford",     role: "SAP & Appeals Coordinator",        email: "sap.appeals@howard.edu",      note: "Manages SAP appeals and financial aid suspensions." },
+  loans:        { name: "Mr. James Booker",    role: "Loan Counselor",                   email: "loans.finaid@howard.edu",     note: "Stafford loans, Parent PLUS, and entrance/exit counseling." },
+  grad:         { name: "Ms. Keisha Odom",     role: "Graduate Financial Aid Advisor",   email: "grad.finaid@howard.edu",      note: "Dedicated advisor for graduate and professional students." },
+};
+
+const LOCATIONS = {
+  financial_aid: {
+    name: "Office of Financial Aid",
+    badge: "Financial Aid",
+    address: "2400 Sixth Street NW · Administration Building, Suite 102 · Washington, DC 20059",
+    hours: "Mon – Thu: 9:00 AM – 5:00 PM\nFri: 9:00 AM – 4:00 PM\nSat – Sun: Closed",
+    tip: "Arrive early — lines are longest on Mondays and the first two weeks of each semester. Bring your HU ID and any relevant documents."
+  },
+  student_accounts: {
+    name: "Office of Student Financial Services (Cashier)",
+    badge: "Payments & Refunds",
+    address: "2400 Sixth Street NW · Administration Building, Suite 114 · Washington, DC 20059",
+    hours: "Mon – Fri: 9:00 AM – 4:30 PM\nSat – Sun: Closed",
+    tip: "This is where you go for tuition payments, payment plans, and refund checks. Separate from Financial Aid — many students confuse the two."
+  },
+  registrar: {
+    name: "Office of the University Registrar",
+    badge: "Enrollment & Records",
+    address: "2400 Sixth Street NW · Administration Building, Suite 106 · Washington, DC 20059",
+    hours: "Mon – Fri: 9:00 AM – 5:00 PM\nSat – Sun: Closed",
+    tip: "Visit here for enrollment verification, transcripts, and registration holds that may be blocking your aid."
+  },
+  bursar: {
+    name: "Office of the Bursar",
+    badge: "Tuition & Billing",
+    address: "2400 Sixth Street NW · Administration Building, Suite 115 · Washington, DC 20059",
+    hours: "Mon – Fri: 8:30 AM – 5:00 PM\nSat – Sun: Closed",
+    tip: "Handles billing statements, outstanding balances, and tuition deferment requests."
+  },
+  health: {
+    name: "Howard University Student Health Center",
+    badge: "Health Clearance",
+    address: "2139 Georgia Avenue NW · Washington, DC 20060",
+    hours: "Mon – Fri: 8:00 AM – 5:00 PM\nSat – Sun: Closed",
+    tip: "Health holds block financial aid disbursement. Clear your immunization records here before the semester starts."
+  },
+  advising: {
+    name: "Academic Advising Center",
+    badge: "Academic Plans",
+    address: "2400 Sixth Street NW · Founder's Library, Room 108 · Washington, DC 20059",
+    hours: "Mon – Fri: 9:00 AM – 5:00 PM\nSat – Sun: Closed",
+    tip: "You'll need a signed academic plan from your advisor for SAP appeals. Schedule early — slots fill fast at the start of the semester."
+  }
+};
+
+function contactHTML(key) {
+  const c = CONTACTS[key];
+  return `<div class="ba-contact-card"><div class="cc-name">${c.name}</div><div class="cc-role">${c.role}</div><div class="cc-email">✉ ${c.email}</div><div class="cc-note">${c.note}</div></div>`;
+}
+
+function locationHTML(key) {
+  const l = LOCATIONS[key];
+  return `<div class="ba-location-card"><div class="lc-badge">${l.badge}</div><div class="lc-name">${l.name}</div><div class="lc-address">📍 ${l.address}</div><div class="lc-hours">🕐 ${l.hours.replace(/\n/g,'<br>')}</div><div class="lc-tip">💡 ${l.tip}</div></div>`;
+}
+
+const KB = [
+  {
+    triggers: ["hi","hello","hey","what's up","whats up","sup","good morning","good afternoon","good evening","hiya","howdy"],
+    reply: `Hey! Welcome to Bison Aid AI. I'm here to help Howard University students with financial aid questions — refunds, scholarships, SAP appeals, office hours, and where to go on campus.<br><br>What can I help you with today?`
+  },
+  {
+    triggers: ["how are you","how are u","you good","who are you","what are you","what can you do","what do you do"],
+    reply: `I'm Bison Aid AI — your Howard University financial aid assistant! Ready to help.<br><br>I can answer questions about:<br>• Refund checks and disbursements<br>• FAFSA and your aid package<br>• SAP appeals and suspensions<br>• Scholarships and renewals<br>• Office hours and campus locations<br>• The exact person to contact for your specific issue<br><br>What's going on with your financial aid?`
+  },
+  {
+    triggers: ["thank","thanks","thank you","appreciate","helpful","great","awesome","perfect"],
+    reply: `You're welcome! Good luck out there — Howard can be a lot to navigate but you've got this. Feel free to ask anything else.`
+  },
+  {
+    triggers: ["where is financial aid","financial aid office","where do i go for financial aid","location of financial aid","find financial aid","go for aid"],
+    reply: `The Office of Financial Aid handles your aid package, verification, and general questions. It's located in the <b>Administration Building</b> right on the main campus.<br><br>Before you go, check <b>Bison Web</b> first — a lot of issues like missing documents or holds show up there and can save you a trip. If you do need to go in person, avoid <b>Mondays and the first two weeks of the semester</b> — lines get long. Bring your HU ID and any relevant documents.<br><br>Here's the full info:`,
+    location: "financial_aid"
+  },
+  {
+    triggers: ["office hours","when is financial aid open","what time does","when does","open on friday","open saturday","open sunday","hours of operation","what time can i"],
+    reply: `Most financial aid offices are open <b>Monday through Friday</b> — none are open on weekends, so plan accordingly.<br><br>Your best bet is to go <b>mid-week (Tuesday–Thursday)</b> and mid-semester to avoid the rush. Mondays and the start of each semester are the busiest times. Always bring your HU student ID.<br><br>Here are the hours for the two offices students visit most:`,
+    location: "financial_aid",
+    extra_location: "student_accounts"
+  },
+  {
+    triggers: ["refund","refund check","disbursement","haven't received","where is my money","when will i get","direct deposit","cashier"],
+    reply: `Refund checks at Howard are typically issued <b>2–3 weeks after the semester begins</b>, once your aid has been applied to your student account balance.<br><br>Before anything else, check these three things:<br>• Make sure <b>Direct Deposit</b> is set up in Bison Web — paper checks take weeks longer<br>• Confirm you have <b>no holds</b> on your account (health, registration, or financial aid holds all block disbursement)<br>• Make sure you're enrolled <b>full-time</b> — 12+ credits for undergrads<br><br>One important thing most students don't know: <b>refunds are handled by Student Financial Services, NOT the Financial Aid Office.</b> Going to the wrong office is one of the biggest causes of the runaround. Here's exactly where to go and who to contact:`,
+    location: "student_accounts",
+    contact: "disbursement"
+  },
+  {
+    triggers: ["hold","health hold","registration hold","immunization","clearance","blocked","can't register"],
+    reply: `Holds are one of the most common reasons financial aid gets delayed — and students often don't find out until it's too late. Here's a breakdown:<br><br><b>Health holds</b> — missing immunization records. This is the most common one. You have to clear it at the Student Health Center before the semester starts or your aid won't disburse.<br><br><b>Registration holds</b> — usually an unpaid balance or missing document. The Bursar or Registrar can tell you exactly what's flagged.<br><br><b>Financial Aid holds</b> — missing documents in your file. Log into <b>Bison Web → Financial Aid → Documents Required</b> to see what's needed.<br><br>Clear your holds <b>before</b> the semester starts — waiting costs you disbursement time. Here's where to go:`,
+    location: "health",
+    extra_location: "registrar"
+  },
+  {
+    triggers: ["appeal","suspension","sap","satisfactory academic","academic progress","failed","withdrew","gpa","suspended","academic plan"],
+    reply: `If your financial aid has been suspended due to Satisfactory Academic Progress (SAP), you have the right to <b>appeal</b> — and many students win their appeal when they submit the right documentation.<br><br>Here's what you'll need:<br>• A <b>personal statement</b> explaining what happened (medical issue, family emergency, personal hardship — be specific)<br>• <b>Supporting documentation</b> — doctor's notes, hospital records, death certificates, anything that backs up your statement<br>• An <b>academic plan</b> signed by your academic advisor — this shows you have a path forward<br><br>Appeals are reviewed by committee and take about <b>2–4 weeks</b>. Don't wait — submit before the deadline for the upcoming semester.<br><br>Start by getting your academic plan signed. Here's where to go:`,
+    location: "advising",
+    contact: "sap"
+  },
+  {
+    triggers: ["scholarship","merit","award","renewal","howard scholarship","founders","capstone","grant"],
+    reply: `Howard offers a range of merit scholarships including the <b>Founders Scholarship</b>, <b>Capstone Award</b>, and various departmental grants depending on your school and major.<br><br>To keep your scholarship renewed each year you typically need to:<br>• Maintain the required GPA — usually <b>2.5 to 3.0</b> depending on the award<br>• Stay enrolled <b>full-time</b> (dropping below 12 credits can trigger a review)<br>• Complete your <b>FAFSA by March 1st</b> every year without exception<br><br>If your scholarship was reduced or not renewed and you think it's an error, don't just wait — reach out directly. Here's who handles scholarships at Howard:`,
+    contact: "scholarship"
+  },
+  {
+    triggers: ["loan","stafford","plus","borrow","parent loan","entrance counseling","exit counseling","promissory"],
+    reply: `Howard participates in the <b>Federal Direct Loan Program</b>, which includes subsidized and unsubsidized Stafford loans as well as Parent PLUS loans.<br><br>To actually receive your loan funds, you must complete three things:<br>• Your <b>FAFSA</b> at studentaid.gov (Howard's code: 001448)<br>• <b>Entrance Counseling</b> — a short online module at studentaid.gov<br>• Your <b>Master Promissory Note (MPN)</b> — also at studentaid.gov<br><br>If any of those three steps are incomplete, your loans won't disburse even if they show on your award letter. Loan funds are paid out in two installments — one per semester. For loan questions, contact:`,
+    contact: "loans"
+  },
+  {
+    triggers: ["document","verification","missing","submit","upload","tax transcript","w2","proof","selected"],
+    reply: `If Howard's financial aid office has flagged your file for <b>verification</b>, it means they need to confirm the information on your FAFSA before releasing your aid.<br><br>Log into <b>Bison Web → Financial Aid → Documents Required</b> to see exactly what's outstanding. Commonly requested items include:<br>• IRS Tax Transcript — request it free at irs.gov/get-transcript<br>• W-2 forms from employers<br>• Household size verification form<br>• Identity / statement of educational purpose<br><br>Processing takes <b>4–6 weeks</b> after all documents are received — so don't sit on it. Incomplete files delay your entire aid package, including your refund. If you need help submitting, go here:`,
+    location: "financial_aid",
+    contact: "general"
+  },
+  {
+    triggers: ["tuition","bill","balance","payment plan","owe","pay","bursar"],
+    reply: `Tuition bills, account balances, and payment plans are all handled by the <b>Office of the Bursar</b> — this is a separate office from Financial Aid and a lot of students confuse the two.<br><br>If your financial aid covers your full tuition and fees, the Bursar will automatically apply it. If there's a remaining balance after aid is applied, you'll need to pay that or set up a payment plan before you can get your refund.<br><br>You can view your balance anytime through <b>Bison Web → Student Accounts</b>. To talk to someone or set up a payment plan, go here:`,
+    location: "bursar"
+  },
+  {
+    triggers: ["transcript","enrollment verification","enrollment letter","registrar","enrollment status"],
+    reply: `Transcripts, enrollment verification letters, and anything related to your official academic record are handled by the <b>Office of the University Registrar</b>.<br><br>A few things worth knowing:<br>• Enrollment verification letters are often needed for insurance, scholarships, or outside aid programs<br>• If you have a <b>registration hold</b>, the Registrar can tell you exactly what's causing it<br>• Official transcripts usually take a few business days to process<br><br>Here's where to go:`,
+    location: "registrar"
+  },
+  {
+    triggers: ["fafsa","federal aid","pell","expected family","efc","sai","aid offer","package","award letter","school code","001448"],
+    reply: `The <b>FAFSA</b> (Free Application for Federal Student Aid) needs to be completed every single year — your eligibility resets and doesn't carry over. Go to <b>studentaid.gov</b> and use Howard's school code: <b>001448</b>.<br><br>A few key things:<br>• Howard's priority FAFSA deadline is <b>March 1st</b> — filing late can significantly reduce your package<br>• After submitting, Howard will send you an <b>Award Letter</b> via Bison Web — you have to log in and <b>accept</b> your aid, it doesn't activate automatically<br>• Your Pell Grant amount is based on your SAI (formerly called EFC) — the lower the number, the more aid you receive<br><br>For questions about your specific package, go here:`,
+    location: "financial_aid",
+    contact: "general"
+  },
+  {
+    triggers: ["graduate","grad student","law","divinity","medicine","professional","phd","masters"],
+    reply: `Graduate and professional students at Howard have a <b>dedicated financial aid team</b> that's separate from the undergraduate office — so don't go to the general Financial Aid Office if you're a grad student, you'll get sent elsewhere.<br><br>A few things specific to grad students:<br>• Half-time enrollment = <b>5 credits</b> for most graduate programs<br>• Assistantships, fellowships, and tuition waivers can all affect your aid package — make sure your advisor reports these correctly<br>• Professional programs like Law, Medicine, and Business often have different packaging timelines than other grad programs<br><br>Your dedicated advisor is:`,
+    contact: "grad"
+  },
+  {
+    triggers: ["annex","cafeteria","food","eat","dining","meal plan","where to eat","lunch","breakfast","dinner"],
+    reply: `The <b>Annex</b> is Howard's main student cafeteria right on the main campus. It's where most students use their meal plan swipes day to day.<br><br>A couple things to know:<br>• Meal plan swipes and Bison Bucks both work at the Annex<br>• If you have questions about your meal plan being tied to your financial aid package, that's handled through <b>Student Accounts</b><br>• The Annex gets packed between 12–2pm — go early or late if you want a shorter wait<br><br>Here's the full location and hours:`,
+    location: "annex"
+  }
+];
+
+function addMsg(role, html) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = `ba-msg ${role}`;
+  div.innerHTML = `<div class="ba-avatar">${role === 'user' ? 'You' : 'BA'}</div><div class="ba-bubble">${html}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'ba-msg bot';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<div class="ba-avatar">BA</div><div class="ba-bubble"><div class="ba-typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function respond(text) {
+  showTyping();
+  await new Promise(r => setTimeout(r, 900 + Math.random() * 600));
+  removeTyping();
+
+  const lower = text.toLowerCase();
+  let matched = null;
+  for (const entry of KB) {
+    if (entry.triggers.some(t => lower.includes(t))) { matched = entry; break; }
+  }
+
+  if (matched) {
+    let html = matched.reply.replace(/\n/g, '<br>');
+    if (matched.location) html += locationHTML(matched.location);
+    if (matched.extra_location) html += '<br>' + locationHTML(matched.extra_location);
+    if (matched.contact) html += contactHTML(matched.contact);
+    addMsg('bot', html);
+  } else {
+    addMsg('bot', `Thanks for your question! For anything not covered here, your best first stop is the Office of Financial Aid in person or by email:` + locationHTML('financial_aid') + contactHTML('general'));
+  }
+}
+
+function sendMsg() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  input.value = '';
+  document.getElementById('chips').style.display = 'none';
+  respond(text);
+}
+
+function sendChip(text) {
+  addMsg('user', text);
+  document.getElementById('chips').style.display = 'none';
+  respond(text);
+}
+</script>
+</body>
+</html>
